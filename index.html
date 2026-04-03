@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OTFS — Closed B2B Food Trade Network by OrcaTrade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ─── Reset ──────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:        #0a0a0a;
+      --white:        #f8f7f4;
+      --off-white:    #f2f0ec;
+      --ocean:        #1a4d6e;
+      --ocean-light:  #2a6d96;
+      --ocean-pale:   rgba(26, 77, 110, 0.08);
+      --ocean-glow:   rgba(26, 77, 110, 0.18);
+      --muted:        #6b7280;
+      --muted-light:  #9ca3af;
+      --border:       #e5e2db;
+      --border-light: #eeebe5;
+
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-body:    'DM Sans', system-ui, sans-serif;
+
+      --ease-out:     cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring:  cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      --shadow-sm:    0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md:    0 4px 16px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+      --shadow-lg:    0 16px 48px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.06);
+      --shadow-ocean: 0 8px 32px rgba(26,77,110,0.22);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--white);
+      color: var(--black);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ─── Scroll Reveal ──────────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.72s var(--ease-out), transform 0.72s var(--ease-out);
+    }
+    .reveal.visible      { opacity: 1; transform: none; }
+    .reveal-delay-1      { transition-delay: 0.10s; }
+    .reveal-delay-2      { transition-delay: 0.20s; }
+    .reveal-delay-3      { transition-delay: 0.30s; }
+    .reveal-delay-4      { transition-delay: 0.42s; }
+
+    /* ─── Navigation ──────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 48px;
+      height: 68px;
+      background: rgba(248,247,244,0.90);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(229,226,219,0.7);
+      transition: height 0.3s var(--ease-out), box-shadow 0.3s;
+    }
+
+    nav.scrolled {
+      height: 58px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--black);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .nav-logo span { color: var(--ocean); }
+
+    .nav-center {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+    }
+
+    .nav-center a {
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      position: relative;
+      padding-bottom: 2px;
+      transition: color 0.2s;
+    }
+
+    .nav-center a::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0;
+      width: 0; height: 1px;
+      background: var(--ocean);
+      transition: width 0.28s var(--ease-out);
+    }
+
+    .nav-center a:hover { color: var(--ocean); }
+    .nav-center a:hover::after { width: 100%; }
+
+    .nav-right { display: flex; align-items: center; gap: 20px; }
+
+    .nav-cta {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--white) !important;
+      background: var(--ocean);
+      padding: 9px 20px;
+      border-radius: 3px;
+      text-decoration: none;
+      transition: background 0.22s, transform 0.18s, box-shadow 0.22s;
+    }
+    .nav-cta:hover {
+      background: var(--ocean-light);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-ocean);
+    }
+
+    /* Hamburger */
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 5px;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+      border-radius: 4px;
+      transition: background 0.18s;
+    }
+    .nav-hamburger:hover { background: var(--off-white); }
+
+    .nav-hamburger span {
+      display: block;
+      height: 1.5px;
+      background: var(--black);
+      border-radius: 2px;
+      transform-origin: right center;
+      transition: transform 0.3s var(--ease-out), opacity 0.2s, width 0.3s;
+    }
+    .nav-hamburger span:nth-child(1) { width: 22px; }
+    .nav-hamburger span:nth-child(2) { width: 15px; }
+    .nav-hamburger span:nth-child(3) { width: 19px; }
+
+    .nav-hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); width: 20px; }
+    .nav-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .nav-hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); width: 20px; }
+
+    /* Mobile drawer */
+    .nav-drawer {
+      display: none;
+      position: fixed;
+      top: 60px; left: 0; right: 0;
+      background: rgba(248,247,244,0.97);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 24px 28px;
+      flex-direction: column;
+      z-index: 190;
+      transform: translateY(-6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.3s var(--ease-out), opacity 0.22s;
+    }
+
+    .nav-drawer.open {
+      transform: none;
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .nav-drawer a {
+      display: block;
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border-light);
+      transition: color 0.18s;
+    }
+    .nav-drawer a:hover { color: var(--ocean); }
+
+    .nav-drawer .drawer-cta {
+      margin-top: 18px;
+      display: block;
+      text-align: center;
+      background: var(--ocean);
+      color: var(--white) !important;
+      padding: 14px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      border-bottom: none !important;
+    }
+    .nav-drawer .drawer-cta:hover { background: var(--ocean-light); }
+
+    /* ─── Hero ────────────────────────────────────────────────── */
+    .hero {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 128px 24px 96px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 72% 56% at 50% -5%, rgba(26,77,110,0.07) 0%, transparent 65%),
+        radial-gradient(ellipse 48% 38% at 88% 90%, rgba(26,77,110,0.04) 0%, transparent 60%),
+        radial-gradient(ellipse 32% 28% at 8% 72%, rgba(26,77,110,0.03) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ocean);
+      margin-bottom: 36px;
+    }
+
+    .hero-eyebrow::before,
+    .hero-eyebrow::after {
+      content: '';
+      width: 28px;
+      height: 1px;
+      background: var(--ocean);
+      opacity: 0.4;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(54px, 8.5vw, 114px);
+      font-weight: 300;
+      line-height: 0.97;
+      letter-spacing: -0.015em;
+      color: var(--black);
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--ocean);
+    }
+
+    .hero-sub {
+      font-size: clamp(15px, 1.8vw, 17px);
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 500px;
+      margin: 28px auto 52px;
+      line-height: 1.78;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* ─── Buttons ────────────────────────────────────────────── */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 32px;
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 3px;
+      border: 1.5px solid var(--black);
+      transition: background 0.24s, border-color 0.24s, transform 0.22s var(--ease-spring), box-shadow 0.24s;
+    }
+
+    .btn-primary:hover {
+      background: var(--ocean);
+      border-color: var(--ocean);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-ocean);
+    }
+
+    .btn-primary .arrow {
+      display: inline-block;
+      transition: transform 0.24s var(--ease-spring);
+    }
+    .btn-primary:hover .arrow { transform: translateX(5px); }
+
+    .hero-link {
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .hero-link:hover { color: var(--ocean); border-color: var(--ocean); }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border: 1.5px solid rgba(10,10,10,0.18);
+      color: var(--black);
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 3px;
+      transition: background 0.22s, color 0.22s, border-color 0.22s, transform 0.2s var(--ease-spring);
+    }
+
+    .btn-outline:hover {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+      transform: translateY(-2px);
+    }
+
+    /* Scroll indicator */
+    .scroll-hint {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted-light);
+    }
+
+    .scroll-track {
+      width: 1px;
+      height: 44px;
+      background: var(--border);
+      border-radius: 1px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .scroll-thumb {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 50%;
+      background: var(--ocean);
+      opacity: 0.45;
+      border-radius: 1px;
+      animation: scrollDrop 2.4s var(--ease-out) infinite;
+    }
+
+    @keyframes scrollDrop {
+      0%   { transform: translateY(-100%); opacity: 0; }
+      25%  { opacity: 0.45; }
+      75%  { opacity: 0.45; }
+      100% { transform: translateY(200%); opacity: 0; }
+    }
+
+    /* ─── Divider ─────────────────────────────────────────────── */
+    .divider { height: 1px; background: var(--border); }
+
+    /* ─── Section base ────────────────────────────────────────── */
+    .section {
+      padding: 96px 48px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--ocean);
+      margin-bottom: 18px;
+    }
+
+    .section-label::after {
+      content: '';
+      width: 22px;
+      height: 1px;
+      background: var(--ocean);
+      opacity: 0.32;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 4.5vw, 60px);
+      font-weight: 300;
+      line-height: 1.07;
+      letter-spacing: -0.01em;
+      margin-bottom: 20px;
+    }
+
+    .section-intro {
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 460px;
+      line-height: 1.80;
+    }
+
+    /* ─── Products ────────────────────────────────────────────── */
+    #products { padding-top: 0; }
+
+    .products-section { padding-top: 80px; padding-bottom: 96px; }
+
+    .products-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 48px;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .products-header-note {
+      font-size: 11px;
+      color: var(--muted-light);
+      letter-spacing: 0.04em;
+      line-height: 1.6;
+      text-align: right;
+    }
+
+    /* ─── Card grid ───────────────────────────────────────────── */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    /* ─── Card ────────────────────────────────────────────────── */
+    .card {
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition:
+        transform   0.44s var(--ease-out),
+        box-shadow  0.44s var(--ease-out),
+        border-color 0.28s;
+    }
+
+    .card:hover {
+      transform: translateY(-7px);
+      box-shadow: var(--shadow-lg);
+      border-color: rgba(26,77,110,0.14);
+    }
+
+    /* Left accent bar */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px;
+      height: 0;
+      background: linear-gradient(to bottom, var(--ocean), var(--ocean-light));
+      transition: height 0.5s var(--ease-out);
+      z-index: 2;
+      border-radius: 0 0 3px 3px;
+    }
+    .card:hover::before { height: 100%; }
+
+    /* Image */
+    .card-image-wrap {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: var(--off-white);
+    }
+
+    .card-image-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top, rgba(10,10,10,0.22) 0%, rgba(10,10,10,0.03) 45%, transparent 70%),
+        linear-gradient(155deg, rgba(26,77,110,0.06) 0%, transparent 55%);
+      pointer-events: none;
+      transition: opacity 0.4s;
+    }
+    .card:hover .card-image-wrap::after { opacity: 0.65; }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(0.78) brightness(0.97);
+      transition: transform 0.8s var(--ease-out), filter 0.5s;
+    }
+    .card:hover img {
+      transform: scale(1.07);
+      filter: saturate(1.0) brightness(1.01);
+    }
+
+    /* Badge */
+    .card-badge {
+      position: absolute;
+      top: 13px; right: 13px;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+      color: var(--ocean);
+      background: rgba(248,247,244,0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(26,77,110,0.10);
+      padding: 5px 10px;
+      border-radius: 2px;
+      z-index: 3;
+    }
+
+    /* Body */
+    .card-body {
+      padding: 22px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card h3 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.15;
+      margin-bottom: 14px;
+      transition: color 0.22s;
+    }
+    .card:hover h3 { color: var(--ocean); }
+
+    /* Meta pills */
+    .card-meta {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .meta-pill {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      background: var(--off-white);
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      padding: 5px 12px;
+      transition: background 0.22s, border-color 0.22s;
+    }
+    .card:hover .meta-pill {
+      background: var(--ocean-pale);
+      border-color: rgba(26,77,110,0.13);
+    }
+
+    .meta-pill-label {
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted-light);
+    }
+
+    .meta-pill-value {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--black);
+    }
+
+    /* Separator */
+    .card-sep {
+      height: 1px;
+      background: var(--border-light);
+      margin-bottom: 18px;
+    }
+
+    /* CTA */
+    .btn-card {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ocean);
+      text-decoration: none;
+      border: 1.5px solid rgba(26,77,110,0.22);
+      padding: 12px 16px;
+      border-radius: 4px;
+      width: 100%;
+      margin-top: auto;
+      transition:
+        background   0.24s,
+        color        0.24s,
+        border-color 0.24s,
+        transform    0.2s var(--ease-spring),
+        box-shadow   0.24s;
+    }
+
+    .btn-card-arrow {
+      display: inline-block;
+      font-size: 14px;
+      transition: transform 0.24s var(--ease-spring);
+    }
+
+    .btn-card:hover {
+      background: var(--ocean);
+      color: var(--white);
+      border-color: var(--ocean);
+      box-shadow: var(--shadow-ocean);
+      transform: translateY(-1px);
+    }
+    .btn-card:hover .btn-card-arrow { transform: translateX(5px); }
+
+    /* ─── Stats ───────────────────────────────────────────────── */
+    .stats-strip { background: var(--black); }
+
+    .stats-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 48px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .stat {
+      padding: 60px 40px;
+      text-align: center;
+      position: relative;
+      transition: background 0.28s;
+    }
+
+    .stat + .stat::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 50%;
+      transform: translateY(-50%);
+      height: 32px;
+      width: 1px;
+      background: rgba(255,255,255,0.07);
+    }
+
+    .stat:hover { background: rgba(255,255,255,0.02); }
+
+    .stat-number {
+      font-family: var(--font-display);
+      font-size: 46px;
+      font-weight: 300;
+      color: var(--white);
+      line-height: 1;
+      display: block;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    .stat-desc {
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.28);
+    }
+
+    /* ─── Trust ───────────────────────────────────────────────── */
+    .trust-wrap {
+      background: #0e0e0e;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .trust-wrap::before {
+      content: '';
+      position: absolute;
+      top: -30%; right: -15%;
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(26,77,110,0.10) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .trust-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 100px 48px;
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 96px;
+      align-items: start;
+      position: relative;
+      z-index: 1;
+    }
+
+    .trust-left { position: sticky; top: 96px; }
+
+    .trust-left .section-label { color: rgba(248,247,244,0.32); }
+    .trust-left .section-label::after { background: rgba(248,247,244,0.18); }
+    .trust-left .section-title  { color: var(--white); }
+    .trust-left .section-title em { font-style: italic; color: rgba(42,109,150,0.82); }
+    .trust-left .section-intro { color: rgba(248,247,244,0.36); }
+
+    .trust-pillars { display: flex; flex-direction: column; }
+
+    .pillar {
+      padding: 32px 0;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 18px;
+      align-items: flex-start;
+      transition: background 0.28s;
+    }
+    .pillar:last-child { border-bottom: 1px solid rgba(255,255,255,0.06); }
+
+    .pillar-num {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 300;
+      color: var(--ocean-light);
+      padding-top: 3px;
+      letter-spacing: 0.04em;
+    }
+
+    .pillar-content h4 {
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(248,247,244,0.86);
+      margin-bottom: 8px;
+      letter-spacing: 0.01em;
+      line-height: 1.35;
+    }
+
+    .pillar-content p {
+      font-size: 14px;
+      color: rgba(248,247,244,0.40);
+      line-height: 1.78;
+    }
+
+    /* ─── Contact ──────────────────────────────────────────────── */
+    .contact-wrap {
+      padding: 128px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .contact-wrap::before {
+      content: 'OTFS';
+      position: absolute;
+      font-family: var(--font-display);
+      font-size: clamp(140px, 22vw, 300px);
+      font-weight: 300;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(0,0,0,0.032);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+      user-select: none;
+    }
+
+    .contact-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .contact-inner .section-label { justify-content: center; }
+    .contact-inner .section-label::before {
+      content: '';
+      width: 22px; height: 1px;
+      background: var(--ocean);
+      opacity: 0.32;
+    }
+    .contact-inner .section-label::after { display: none; }
+
+    .contact-inner .section-title { text-align: center; margin: 0 auto 22px; }
+
+    .contact-inner > p {
+      font-size: 16px;
+      color: var(--muted);
+      line-height: 1.80;
+      margin-bottom: 48px;
+    }
+
+    .contact-buttons {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .contact-disclaimer {
+      margin-top: 28px;
+      font-size: 11px;
+      color: var(--muted-light);
+      letter-spacing: 0.03em;
+    }
+
+    /* ─── Footer ──────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--black);
+    }
+    .footer-logo span { color: var(--ocean); }
+
+    .footer-meta {
+      font-size: 10px;
+      color: var(--muted-light);
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+    }
+
+    .footer-email {
+      font-size: 12px;
+      color: var(--ocean);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s;
+    }
+    .footer-email:hover { border-color: var(--ocean); }
+
+    /* ─── Responsive ──────────────────────────────────────────── */
+    @media (max-width: 1024px) {
+      .products-grid { grid-template-columns: repeat(2, 1fr); }
+
+      .trust-inner {
+        grid-template-columns: 1fr;
+        gap: 52px;
+        padding: 80px 40px;
+      }
+      .trust-left { position: static; }
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; height: 60px; }
+      nav.scrolled { height: 56px; }
+
+      .nav-center, .nav-cta { display: none; }
+      .nav-hamburger { display: flex; }
+      .nav-drawer    { display: flex; top: 60px; }
+
+      .hero { padding: 100px 20px 80px; }
+      .hero h1 { font-size: clamp(44px, 11vw, 66px); }
+      .hero-sub { font-size: 15px; margin-bottom: 40px; }
+      .scroll-hint { display: none; }
+
+      .section { padding: 60px 20px; }
+      .products-section { padding-bottom: 60px; }
+
+      .products-grid { grid-template-columns: 1fr; gap: 16px; }
+      .products-header { flex-direction: column; align-items: flex-start; }
+      .products-header-note { text-align: left; }
+
+      .stats-inner {
+        grid-template-columns: 1fr;
+        padding: 0 20px;
+      }
+      .stat { padding: 36px 20px; }
+      .stat + .stat::before {
+        top: 0; left: 50%;
+        transform: translateX(-50%);
+        height: 1px; width: 32px;
+      }
+
+      .trust-inner { padding: 68px 20px; gap: 44px; }
+
+      .contact-wrap { padding: 80px 20px; }
+      .contact-buttons { flex-direction: column; align-items: stretch; }
+      .btn-primary, .btn-outline { justify-content: center; }
+
+      footer { padding: 24px 20px; flex-direction: column; align-items: flex-start; gap: 8px; }
+    }
+
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 40px; line-height: 1.0; }
+      .hero-eyebrow { font-size: 9px; letter-spacing: 0.16em; }
+      .hero-eyebrow::before, .hero-eyebrow::after { width: 18px; }
+    }
+
+    /* ─── Accessibility ───────────────────────────────────────── */
+    :focus-visible {
+      outline: 2px solid var(--ocean);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── Navigation ──────────────────────────────────────── -->
+  <nav id="main-nav">
+    <a href="#" class="nav-logo">OT<span>FS</span></a>
+
+    <ul class="nav-center">
+      <li><a href="#products">Showcase</a></li>
+      <li><a href="#trust">Network</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+
+    <div class="nav-right">
+      <a href="#contact" class="nav-cta">Apply for Access</a>
+      <button class="nav-hamburger" id="hamburger" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="nav-drawer" id="nav-drawer">
+    <a href="#products">Showcase</a>
+    <a href="#trust">Network</a>
+    <a href="#contact">Contact</a>
+    <a href="mailto:theorcatrade@gmail.com?subject=Buyer%20Access%20Enquiry%20-%20OTFS&body=Hello%20OTFS%20Trade%20Team%2C%0A%0AI%20would%20like%20to%20submit%20an%20enquiry%20for%20buyer%20access%20to%20the%20OTFS%20network.%0A%0AOrganisation%20name%3A%0ACountry%20of%20operation%3A%0AType%20of%20business%3A%0ACommodities%20of%20interest%3A%0AEstimated%20monthly%20volume%3A%0A%0AThank%20you." class="drawer-cta">Apply for Access →</a>
+  </div>
+
+  <!-- ─── Hero ────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-eyebrow reveal">Selective Trade Network — Est. OrcaTrade</div>
+
+      <h1 class="reveal reveal-delay-1">
+        Global trade,<br><em>without</em><br>the open door.
+      </h1>
+
+      <p class="hero-sub reveal reveal-delay-2">
+        OTFS is a private network connecting verified food commodity suppliers with pre-qualified international buyers. Membership on both sides is selective. Not every application is accepted.
+      </p>
+
+      <div class="hero-actions reveal reveal-delay-3">
+        <a href="#products" class="btn-primary">
+          View Current Listings <span class="arrow">→</span>
+        </a>
+        <a href="#trust" class="hero-link">How it works</a>
+      </div>
+    </div>
+
+    <div class="scroll-hint" aria-hidden="true">
+      <div class="scroll-track"><div class="scroll-thumb"></div></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ─── Products ────────────────────────────────────────── -->
+  <div id="products">
+    <div class="section products-section">
+
+      <div class="products-header">
+        <div>
+          <div class="section-label reveal">Members-Only Listings</div>
+          <h2 class="section-title reveal reveal-delay-1">Current Showcase</h2>
+          <p class="section-intro reveal reveal-delay-2">These listings are visible to the public. Full documentation — specifications, certifications, pricing, and logistics terms — is shared privately with qualified buyers upon request.</p>
+        </div>
+        <p class="products-header-note reveal reveal-delay-2">Enquiries reviewed<br>within 48 hours</p>
+      </div>
+
+      <div class="products-grid">
+
+        <!-- Card 1 -->
+        <div class="card reveal">
+          <div class="card-image-wrap">
+            <img src="https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=700&q=80" alt="Frozen Chicken Feet — Brazil" loading="lazy">
+            <span class="card-badge">Poultry</span>
+          </div>
+          <div class="card-body">
+            <h3>Frozen Chicken Feet</h3>
+            <div class="card-meta">
+              <div class="meta-pill">
+                <span class="meta-pill-label">Origin</span>
+                <span class="meta-pill-value">Brazil</span>
+              </div>
+              <div class="meta-pill">
+                <span class="meta-pill-label">MOQ</span>
+                <span class="meta-pill-value">27 MT</span>
+              </div>
+            </div>
+            <div class="card-sep"></div>
+            <a class="btn-card" href="mailto:theorcatrade@gmail.com?subject=Product%20Inquiry%20-%20Frozen%20Chicken%20Feet&body=Hello%20OTFS%20Trade%20Team%2C%0A%0AI%20am%20writing%20to%20request%20full%20specifications%2C%20pricing%2C%20and%20availability%20for%20the%20Frozen%20Chicken%20Feet%20listing%20(Origin%3A%20Brazil%2C%20MOQ%3A%2027%20MT).%0A%0APlease%20include%20relevant%20certifications%20and%20logistics%20details.%0A%0AThank%20you.">
+              <span>Get Full Specifications</span>
+              <span class="btn-card-arrow">→</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="card reveal reveal-delay-1">
+          <div class="card-image-wrap">
+            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=700&q=80" alt="Soybeans — Brazil" loading="lazy">
+            <span class="card-badge">Grains &amp; Legumes</span>
+          </div>
+          <div class="card-body">
+            <h3>Soybeans</h3>
+            <div class="card-meta">
+              <div class="meta-pill">
+                <span class="meta-pill-label">Origin</span>
+                <span class="meta-pill-value">Brazil</span>
+              </div>
+              <div class="meta-pill">
+                <span class="meta-pill-label">MOQ</span>
+                <span class="meta-pill-value">1,000 MT</span>
+              </div>
+            </div>
+            <div class="card-sep"></div>
+            <a class="btn-card" href="mailto:theorcatrade@gmail.com?subject=Product%20Inquiry%20-%20Soybeans&body=Hello%20OTFS%20Trade%20Team%2C%0A%0AI%20am%20writing%20to%20request%20full%20specifications%2C%20pricing%2C%20and%20availability%20for%20the%20Soybeans%20listing%20(Origin%3A%20Brazil%2C%20MOQ%3A%201%2C000%20MT).%0A%0APlease%20include%20relevant%20certifications%20and%20logistics%20details.%0A%0AThank%20you.">
+              <span>Get Full Specifications</span>
+              <span class="btn-card-arrow">→</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="card reveal reveal-delay-2">
+          <div class="card-image-wrap">
+            <img src="https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=700&q=80" alt="Raw Sugar ICUMSA 45 — Brazil" loading="lazy">
+            <span class="card-badge">Sweeteners</span>
+          </div>
+          <div class="card-body">
+            <h3>Raw Sugar ICUMSA 45</h3>
+            <div class="card-meta">
+              <div class="meta-pill">
+                <span class="meta-pill-label">Origin</span>
+                <span class="meta-pill-value">Brazil</span>
+              </div>
+              <div class="meta-pill">
+                <span class="meta-pill-label">MOQ</span>
+                <span class="meta-pill-value">12,500 MT</span>
+              </div>
+            </div>
+            <div class="card-sep"></div>
+            <a class="btn-card" href="mailto:theorcatrade@gmail.com?subject=Product%20Inquiry%20-%20Raw%20Sugar%20ICUMSA%2045&body=Hello%20OTFS%20Trade%20Team%2C%0A%0AI%20am%20writing%20to%20request%20full%20specifications%2C%20pricing%2C%20and%20availability%20for%20the%20Raw%20Sugar%20ICUMSA%2045%20listing%20(Origin%3A%20Brazil%2C%20MOQ%3A%2012%2C500%20MT).%0A%0APlease%20include%20relevant%20certifications%20and%20logistics%20details.%0A%0AThank%20you.">
+              <span>Get Full Specifications</span>
+              <span class="btn-card-arrow">→</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Stats ───────────────────────────────────────────── -->
+  <div class="stats-strip">
+    <div class="stats-inner">
+      <div class="stat reveal">
+        <span class="stat-number">Closed</span>
+        <span class="stat-desc">Supplier Network</span>
+      </div>
+      <div class="stat reveal reveal-delay-1">
+        <span class="stat-number">Vetted</span>
+        <span class="stat-desc">Buyers &amp; Suppliers Only</span>
+      </div>
+      <div class="stat reveal reveal-delay-2">
+        <span class="stat-number">Direct</span>
+        <span class="stat-desc">No Intermediaries</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Trust ───────────────────────────────────────────── -->
+  <div class="trust-wrap" id="trust">
+    <div class="trust-inner">
+
+      <div class="trust-left">
+        <div class="section-label reveal">The OTFS Standard</div>
+        <h2 class="section-title reveal reveal-delay-1">
+          A network built<br>on <em>mutual vetting</em>
+        </h2>
+        <p class="section-intro reveal reveal-delay-2">
+          Both sides of every trade relationship are evaluated before access is granted.
+        </p>
+      </div>
+
+      <div class="trust-pillars">
+        <div class="pillar reveal">
+          <span class="pillar-num">01</span>
+          <div class="pillar-content">
+            <h4>Suppliers Are Selected, Not Self-Listed</h4>
+            <p>Every supplier in the OTFS network has been reviewed and approved prior to listing. There is no open submission process. We approach suppliers — not the other way around.</p>
+          </div>
+        </div>
+        <div class="pillar reveal reveal-delay-1">
+          <span class="pillar-num">02</span>
+          <div class="pillar-content">
+            <h4>Buyers Are Evaluated Before Access</h4>
+            <p>Enquiries are reviewed before full documentation is shared. We work with importers, trading companies, and procurement offices that can demonstrate genuine commercial capacity.</p>
+          </div>
+        </div>
+        <div class="pillar reveal reveal-delay-2">
+          <span class="pillar-num">03</span>
+          <div class="pillar-content">
+            <h4>Trade Happens Between Principals</h4>
+            <p>OTFS does not sit between buyer and supplier. Our role is to connect the right parties — then step back. Transactions are direct, documented, and professionally managed.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── Contact ─────────────────────────────────────────── -->
+  <div class="contact-wrap" id="contact">
+    <div class="contact-inner">
+      <div class="section-label reveal">Enquire to Begin</div>
+      <h2 class="section-title reveal reveal-delay-1">If you qualify,<br>we will respond.</h2>
+      <p class="reveal reveal-delay-2">
+        OTFS maintains a deliberately small network of active buyers. If your organisation operates at commercial import scale and values long-term, documented supply relationships — submit an enquiry. Our team reviews all applications and responds to those that meet our criteria.
+      </p>
+      <div class="contact-buttons reveal reveal-delay-3">
+        <a href="mailto:theorcatrade@gmail.com?subject=Buyer%20Access%20Enquiry%20-%20OTFS&body=Hello%20OTFS%20Trade%20Team%2C%0A%0AI%20would%20like%20to%20submit%20an%20enquiry%20for%20buyer%20access%20to%20the%20OTFS%20network.%0A%0AOrganisation%20name%3A%0ACountry%20of%20operation%3A%0AType%20of%20business%20(importer%2C%20distributor%2C%20trader%2C%20other)%3A%0ACommodities%20of%20interest%3A%0AEstimated%20monthly%20volume%3A%0A%0AThank%20you." class="btn-primary">
+          Submit a Buyer Enquiry <span class="arrow">→</span>
+        </a>
+        <a href="mailto:theorcatrade@gmail.com?subject=General%20Enquiry%20-%20OTFS&body=Hello%20OTFS%20Trade%20Team%2C%0A%0AI%20would%20like%20to%20learn%20more%20about%20the%20OTFS%20network%20before%20submitting%20a%20formal%20enquiry.%0A%0AThank%20you." class="btn-outline">
+          General Enquiry
+        </a>
+      </div>
+      <p class="contact-disclaimer reveal reveal-delay-4">All enquiries are reviewed manually. Not all applications will receive a response.</p>
+    </div>
+  </div>
+
+  <!-- ─── Footer ──────────────────────────────────────────── -->
+  <footer>
+    <div class="footer-logo">OT<span>FS</span></div>
+    <span class="footer-meta">OTFS by OrcaTrade · Private Food Trade Network</span>
+    <a href="mailto:theorcatrade@gmail.com" class="footer-email">theorcatrade@gmail.com</a>
+  </footer>
+
+  <!-- ─── Scripts ─────────────────────────────────────────── -->
+  <script>
+    // Scroll reveal — unobserve after trigger for performance
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          revealObserver.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.10, rootMargin: '0px 0px -36px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // Nav scroll shrink
+    const nav = document.getElementById('main-nav');
+    const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 36);
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    // Hamburger menu
+    const hamburger = document.getElementById('hamburger');
+    const drawer    = document.getElementById('nav-drawer');
+
+    const toggleDrawer = (force) => {
+      const open = typeof force === 'boolean' ? force : !hamburger.classList.contains('open');
+      hamburger.classList.toggle('open', open);
+      drawer.classList.toggle('open', open);
+      hamburger.setAttribute('aria-expanded', String(open));
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+
+    hamburger.addEventListener('click', () => toggleDrawer());
+
+    drawer.querySelectorAll('a').forEach(a =>
+      a.addEventListener('click', () => toggleDrawer(false))
+    );
+
+    document.addEventListener('click', (e) => {
+      if (drawer.classList.contains('open') &&
+          !drawer.contains(e.target) &&
+          !hamburger.contains(e.target)) {
+        toggleDrawer(false);
+      }
+    });
+
+    // Close drawer on Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawer.classList.contains('open')) toggleDrawer(false);
+    });
+  </script>
+
+</body>
+</html>
